@@ -1,0 +1,37 @@
+[
+  {"q": "How long must a password be?", "doc": "password-and-mfa-policy.pdf", "expect": "14 characters"},
+  {"q": "Do I need MFA to access the finance system?", "doc": "password-and-mfa-policy.pdf", "expect": "finance system"},
+  {"q": "How many days a week can I work from home?", "doc": "remote-work-and-vpn-policy.pdf", "expect": "3 days per week"},
+  {"q": "What do I do if my laptop is stolen?", "doc": "remote-work-and-vpn-policy.pdf", "expect": "2 hours"},
+  {"q": "How long are backups kept?", "doc": "data-retention-policy.pdf", "expect": "35 days"},
+  {"q": "What is our policy on using personal USB drives?", "doc": "device-and-laptop-policy.md", "expect": "blocked by default"},
+  {"q": "How quickly must a P1 incident get a first response?", "doc": "incident-response-procedure.md", "expect": "15 minutes"},
+  {"q": "What is the company's policy on parental leave?", "supported": false},
+
+  {"q": "Can I use SMS codes for MFA?", "doc": "password-and-mfa-policy.pdf", "expect": "not an approved"},
+  {"q": "How many failed sign-in attempts lock an account?", "doc": "password-and-mfa-policy.pdf", "expect": "5 failed"},
+  {"q": "Do I have to change my password regularly?", "doc": "password-and-mfa-policy.pdf", "expect": "not changed on a schedule"},
+  {"q": "How long are security logs retained?", "doc": "data-retention-policy.pdf", "expect": "12 months"},
+  {"q": "What happens to data from a deleted user account?", "doc": "data-retention-policy.pdf", "expect": "90 days"},
+  {"q": "Do I need the VPN on public Wi-Fi?", "doc": "remote-work-and-vpn-policy.pdf", "expect": "VPN"},
+  {"q": "How much notice is needed to work overseas?", "doc": "remote-work-and-vpn-policy.pdf", "expect": "10 business days", "known_gap": "the source says 'before travel', not 'notice'; keyword search cannot bridge that"},
+  {"q": "How often are laptops replaced?", "doc": "device-and-laptop-policy.md", "expect": "4 years"},
+  {"q": "Can I use my personal phone for work email?", "doc": "device-and-laptop-policy.md", "expect": "work email only"},
+  {"q": "When is a post-incident review held?", "doc": "incident-response-procedure.md", "expect": "5 business days"},
+  {"q": "Who must be notified if personal data is involved in an incident?", "doc": "incident-response-procedure.md", "expect": "Privacy Officer"},
+  {"q": "Who owns the incident response procedure?", "doc": "incident-response-procedure.md", "expect": "Security"},
+
+  {"q": "What class can I fly on domestic flights?", "doc": "travel-and-expenses-policy.md", "expect": "economy"},
+  {"q": "How long do I have to submit an expense claim?", "doc": "travel-and-expenses-policy.md", "expect": "30 days"},
+  {"q": "What is the daily meal limit in Sydney?", "doc": "travel-and-expenses-policy.md", "expect": "$110"},
+  {"q": "Do I need a receipt for expenses?", "doc": "travel-and-expenses-policy.md", "expect": "$75"},
+  {"q": "Can I install software that is not in the catalogue?", "doc": "acceptable-use-policy.md", "expect": "service desk"},
+  {"q": "Can I put confidential information into AI tools?", "doc": "acceptable-use-policy.md", "expect": "approved list"},
+
+  {"q": "What is the dress code?", "supported": false},
+  {"q": "How many sick days do I get?", "supported": false},
+  {"q": "What is the weather in Sydney today?", "supported": false},
+  {"q": "Can I bring my dog to the office?", "supported": false},
+  {"q": "What is the bonus scheme?", "supported": false},
+  {"q": "Can I work from Bali?", "supported": false}
+]

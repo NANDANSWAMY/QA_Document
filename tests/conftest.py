@@ -44,6 +44,6 @@ def drain(conn, settings, worker_id="test-worker"):
 def load_samples(conn, settings):
     from app.documents import submit
     for f in sorted(os.listdir(SAMPLES)):
-        if f != "sample-questions.md":
+        if (SAMPLES / f).is_file() and f != "sample-questions.md":
             submit(conn, settings, f, sample(f))
     drain(conn, settings)
