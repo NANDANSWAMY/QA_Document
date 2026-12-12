@@ -1,0 +1,32 @@
+# One command: docker compose up --build   ->   http://localhost:8000
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - docqa-data:/data
+    environment:
+      DOCQA_ANSWERER: ${DOCQA_ANSWERER:-extractive}
+      DOCQA_BASIC_AUTH: ${DOCQA_BASIC_AUTH:-}
+      DOCQA_LLM_ENDPOINT: ${DOCQA_LLM_ENDPOINT:-}
+      DOCQA_LLM_API_KEY: ${DOCQA_LLM_API_KEY:-}
+      DOCQA_LLM_MODEL: ${DOCQA_LLM_MODEL:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      retries: 5
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["python", "-m", "app.worker"]
+    volumes:
+      - docqa-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped   # a crashed worker comes back and picks up its expired job
+
+volumes:
+  docqa-data:
