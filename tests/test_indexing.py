@@ -107,7 +107,7 @@ def test_worker_crash_loses_no_work(conn, settings):
 
     time.sleep(1.2)  # the dead worker's lease runs out
     assert drain(conn, settings) == ["ready"]
-    assert len(passages(conn)) == 8
+    assert len(passages(conn)) == 9
     assert conn.execute("SELECT attempts FROM jobs").fetchone()[0] == 2
 
 

@@ -89,10 +89,12 @@ def parse_pdf(data: bytes, filename: str) -> ParsedDocument:
             if is_heading:
                 section = unit_text
                 continue
-            if unit_text == title or _is_metadata_line(unit_text):
+            if unit_text == title:
                 continue
             heading = " > ".join(p for p in (title, section) if p)
             loc = f"Page {page_no}" + (f" · §{label}" if label else (f" · {section}" if section else ""))
+            if _is_metadata_line(unit_text):
+                loc = f"Page {page_no} · document details"
             for piece in _split_long(unit_text):
                 passages.append(Passage(piece, loc, heading, page=page_no))
 
@@ -164,9 +166,11 @@ def parse_markdown(text: str, filename: str) -> ParsedDocument:
         nonlocal para
         if para:
             joined = _strip_md(" ".join(s.strip() for s in para))
-            if joined and not _is_metadata_line(joined):
+            if joined:
+                loc = (f"Line {para_start} · document details" if _is_metadata_line(joined)
+                       else location(para_start))
                 for piece in _split_long(joined):
-                    passages.append(Passage(piece, location(para_start), heading_path(), line=para_start))
+                    passages.append(Passage(piece, loc, heading_path(), line=para_start))
         para = []
 
     while i < len(lines):

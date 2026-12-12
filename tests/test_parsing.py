@@ -34,10 +34,12 @@ def test_markdown_table_rows_keep_their_column_names():
     assert "Severity levels" in row.location
 
 
-def test_markdown_metadata_line_is_not_a_passage():
+def test_owner_and_version_line_is_a_searchable_passage():
     doc = parse("device-and-laptop-policy.md", sample("device-and-laptop-policy.md"))
     assert doc.doc_version == "2.0"
-    assert not any("Owner" in p.text for p in doc.passages)
+    meta = next(p for p in doc.passages if "Owner" in p.text)
+    assert meta.text == "Owner: IT Operations | Version: 2.0"
+    assert meta.location == "Line 3 · document details"
 
 
 def test_long_paragraphs_are_split():
