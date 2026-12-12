@@ -33,6 +33,8 @@
   .chip.failed { background: #fbe4e2; color: var(--bad); }
   .chip.indexing::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 5px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  .rm { float: right; background: none; color: var(--muted); font-weight: 400; padding: 0 4px; font-size: 13px; line-height: 1.4; }
+  .rm:hover { color: var(--bad); }
   form.ask { display: flex; gap: 8px; }
   form.ask input { flex: 1; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
   form.ask input:focus { outline: 2px solid #c9dcf3; border-color: var(--accent); }
@@ -94,9 +96,26 @@ function renderDocs(docs) {
       const label = pen.status === "failed" ? "Failed: " + esc(pen.error) : (cur ? "New version " : "") + pen.status + "…";
       lines += `<div class="meta">${label}${cur && pen.status !== "failed" ? " (current version still answers)" : ""}</div>`;
     }
-    return `<li><span class="docname">${esc(d.name)}</span><span class="chip ${esc(d.status)}">${esc(d.status)}</span>${lines}</li>`;
+    return `<li><button type="button" class="rm" data-name="${esc(d.name)}" title="Remove document">&#10005;</button><span class="docname">${esc(d.name)}</span><span class="chip ${esc(d.status)}">${esc(d.status)}</span>${lines}</li>`;
   }).join("");
 }
+
+$("docs").addEventListener("click", async (e) => {
+  const btn = e.target.closest("button.rm");
+  if (!btn) return;
+  const name = btn.dataset.name;
+  if (!confirm(`Remove "${name}"? This can't be undone.`)) return;
+  btn.disabled = true;
+  try {
+    const res = await fetch(`/api/documents/${encodeURIComponent(name)}`, { method: "DELETE" });
+    if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+    const docs = await (await fetch("/api/documents")).json();
+    renderDocs(docs.documents);
+  } catch (err) {
+    $("notices").innerHTML = `<div style="color:var(--bad)">Remove failed: ${esc(err.message)}</div>`;
+    btn.disabled = false;
+  }
+});
 
 function listen() {
   const es = new EventSource("/api/documents/events");

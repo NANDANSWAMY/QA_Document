@@ -115,6 +115,29 @@ def submit(conn: sqlite3.Connection, settings: Settings, filename: str, data: by
     return UploadResult(display, version_id, "queued", outcome)
 
 
+def delete_document(conn: sqlite3.Connection, name: str) -> bool:
+    """Remove a document and every version of it, including any pending indexing job.
+    Stored file blobs are left on disk (content-addressed, so harmless to keep) but are no
+    longer referenced by anything. Returns False if no document has that name."""
+    key = name.strip().lower()
+    with db.transaction(conn):
+        doc = conn.execute("SELECT id FROM documents WHERE name = ?", (key,)).fetchone()
+        if not doc:
+            return False
+        doc_id = doc["id"]
+        version_ids = [r["id"] for r in conn.execute(
+            "SELECT id FROM versions WHERE document_id = ?", (doc_id,)).fetchall()]
+        for vid in version_ids:
+            conn.execute(
+                "DELETE FROM passages_fts WHERE rowid IN (SELECT id FROM passages WHERE version_id=?)", (vid,))
+            conn.execute("DELETE FROM passages WHERE version_id=?", (vid,))
+            conn.execute("DELETE FROM jobs WHERE version_id=?", (vid,))
+        conn.execute("UPDATE documents SET current_version_id=NULL WHERE id=?", (doc_id,))
+        conn.execute("DELETE FROM versions WHERE document_id=?", (doc_id,))
+        conn.execute("DELETE FROM documents WHERE id=?", (doc_id,))
+    return True
+
+
 def list_documents(conn: sqlite3.Connection) -> list[dict]:
     """Each document with its live version and, if different, the version being indexed."""
     docs = conn.execute("SELECT * FROM documents ORDER BY display_name COLLATE NOCASE").fetchall()

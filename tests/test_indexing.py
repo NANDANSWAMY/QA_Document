@@ -3,7 +3,7 @@ import subprocess
 import sys
 import time
 
-from app.documents import UploadError, list_documents, submit
+from app.documents import UploadError, delete_document, list_documents, submit
 from app.worker import claim, process
 from conftest import ROOT, drain, sample
 
@@ -124,3 +124,18 @@ def test_live_lease_is_not_stolen(conn, settings):
     submit(conn, settings, "leave.md", MD_V1)
     assert claim(conn, settings, "a") is not None
     assert claim(conn, settings, "b") is None
+
+
+def test_deleting_a_document_removes_it_and_its_passages(conn, settings):
+    submit(conn, settings, "leave.md", MD_V1)
+    drain(conn, settings)
+    assert delete_document(conn, "leave.md") is True
+    assert list_documents(conn) == []
+    assert passages(conn) == []
+    assert fts_rows(conn) == 0
+    assert conn.execute("SELECT count(*) FROM versions").fetchone()[0] == 0
+    assert conn.execute("SELECT count(*) FROM jobs").fetchone()[0] == 0
+
+
+def test_deleting_an_unknown_document_is_a_no_op(conn, settings):
+    assert delete_document(conn, "nothing-here.md") is False

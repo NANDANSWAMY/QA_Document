@@ -2,6 +2,7 @@
 
 POST /api/documents          upload one or more files (multipart field "files")
 GET  /api/documents          documents with their live and pending versions
+DELETE /api/documents/{name} remove a document and all its versions
 GET  /api/documents/events   server-sent events: the document list whenever it changes
 POST /api/ask                {"question": "..."} -> answer, passages, or "not supported"
 GET  /api/health             database, queue and configuration
@@ -24,7 +25,7 @@ from pydantic import BaseModel, Field
 from . import db
 from .answering import get_answerer
 from .config import load
-from .documents import UploadError, list_documents, submit
+from .documents import UploadError, delete_document, list_documents, submit
 from .qa import ask
 from .retrieval import get_retriever
 
@@ -98,6 +99,13 @@ async def upload(request: Request, files: list[UploadFile], conn=Depends(get_con
 @app.get("/api/documents")
 def documents(conn=Depends(get_conn)):
     return {"documents": list_documents(conn)}
+
+
+@app.delete("/api/documents/{name}")
+def remove(name: str, conn=Depends(get_conn)):
+    if not delete_document(conn, name):
+        raise HTTPException(404, "Document not found")
+    return {"deleted": name}
 
 
 @app.get("/api/documents/events")

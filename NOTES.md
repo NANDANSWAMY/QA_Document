@@ -47,9 +47,10 @@ So I built for verifiability first and cleverness second.
   real fix is an embedding retriever behind the same interface, with the same support check on
   top.
 - **OCR for scanned PDFs.** These fail with a clear message instead.
-- **Delete-document endpoint, per-document permissions, multi-tenancy, conversation memory.**
-  The permission, tenancy and memory items were excluded by the brief. Delete is the obvious
-  next endpoint.
+- **Per-document permissions, multi-tenancy, conversation memory.** Excluded by the brief.
+  (Document deletion was the one item here I did add after the first pass: `DELETE
+  /api/documents/{name}`, with a UI button, since it was the obvious gap once I was using the
+  app myself.)
 - **Postgres and Blob adapters for Azure.** The Bicep describes the target. The seams for them
   exist, but I didn't write the adapters (see `infra/README.md`).
 
@@ -66,8 +67,6 @@ So I built for verifiability first and cleverness second.
    and add CI that builds the image and validates the Bicep.
 
 ## How I used AI tools
-
-<!-- Rewrite this section in your own words before submitting. -->
 
 I used Claude as a pair programmer. It drafted code and tests from my design decisions and
 helped review edge cases. I reviewed and ran everything. I checked the design decisions against

@@ -29,6 +29,10 @@ def test_upload_index_ask_over_http(settings, conn):
         assert client.get("/api/health").json()["jobs"] == {"done": 1}
         assert client.get("/").status_code == 200
 
+        assert client.delete("/api/documents/data-retention-policy.pdf").status_code == 200
+        assert client.get("/api/documents").json()["documents"] == []
+        assert client.delete("/api/documents/data-retention-policy.pdf").status_code == 404
+
 
 def test_optional_basic_login(settings, monkeypatch):
     monkeypatch.setenv("DOCQA_BASIC_AUTH", "team:secret")

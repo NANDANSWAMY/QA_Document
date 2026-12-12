@@ -32,7 +32,7 @@ Nothing needs an API key, an account or the internet once the image is built.
 | Background worker; no duplicates; clean replacement; crash-safe | `app/worker.py`, `app/documents.py` |
 | Swappable retrieval and answering; runs without a model | `app/retrieval.py` (`DOCQA_RETRIEVER`), `app/answering.py` (`DOCQA_ANSWERER=extractive` or `llm`) |
 | Under 2 s with 20 documents; the page doesn't freeze while indexing | About 1 ms per answer (`python eval/run_eval.py`). Indexing runs in a separate process. |
-| Simple API | `POST /api/documents`, `GET /api/documents`, `POST /api/ask`, `GET /api/health` |
+| Simple API | `POST /api/documents`, `GET /api/documents`, `DELETE /api/documents/{name}`, `POST /api/ask`, `GET /api/health` |
 | One command | `docker compose up --build` |
 | Azure infrastructure as code | `infra/main.bicep`, with the reasoning in `infra/README.md` |
 
