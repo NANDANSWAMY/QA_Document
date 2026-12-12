@@ -16,7 +16,7 @@ have having he her here hers him his how i if in into is it its itself just me m
 my need needs no nor not now of off on once only or other our ours out over own per please same
 shall she should so some such than that the their them then there these they this those through
 to too under until up very was we were what when where which while who whom why will with would
-you your yours many much tell know long quickly soon often
+you your yours needed many much tell know long quickly soon often
 """.split())
 
 # Words that say what kind of thing is asked about but not which one. They still help ranking,
@@ -42,6 +42,8 @@ SYNONYMS = [
     {"delete", "deleted", "remove", "removed", "erase"},
     {"report", "notify", "tell", "inform"},
     {"phone", "mobile", "smartphone"},
+    {"regularly", "regular", "schedule", "scheduled", "periodically", "routinely"},
+    {"notice", "advance", "beforehand"},
     {"owner", "own", "owns", "owned", "responsible"},
     {"replace", "replaced", "refresh", "refreshed", "renew", "upgrade"},
 ]

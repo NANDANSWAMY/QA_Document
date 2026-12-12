@@ -45,7 +45,11 @@ class ExtractiveAnswerer:
             words = stems(sentence)
             return sum(1 for t in terms if forms(t) & words)
 
-        return max(sentences, key=hits).strip()
+        # Keep every sentence that is nearly as relevant as the best one, in document order,
+        # so a rule and its exception ("only X ... requests for Y go to Z") stay together.
+        scores = [hits(x) for x in sentences]
+        keep = max(1, max(scores) - 1)
+        return " ".join(x.strip() for x, n in zip(sentences, scores) if n >= keep)
 
 
 class LlmAnswerer:
