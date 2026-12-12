@@ -7,6 +7,7 @@ import time
 from .answering import Answerer
 from .grounding import Scored, conflicting_durations, score
 from .retrieval import Retriever
+from .text import stem, tokens
 
 CANDIDATES = 25
 
@@ -21,7 +22,7 @@ def ask(conn: sqlite3.Connection, retriever: Retriever, answerer: Answerer, ques
     evidence = [s for s in scored if s.supported][:top_k]
 
     if not evidence:
-        terms = scored[0].missing if scored else []
+        terms = _words(question, scored[0].missing) if scored else []
         return {
             "question": question,
             "supported": False,
@@ -52,6 +53,14 @@ def ask(conn: sqlite3.Connection, retriever: Retriever, answerer: Answerer, ques
         "answerer": answerer.name,
         "elapsed_ms": _ms(started),
     }
+
+
+def _words(question: str, term_stems: list[str]) -> list[str]:
+    """Show the user's own words rather than internal stems ('leave', not 'leav')."""
+    by_stem: dict[str, str] = {}
+    for t in tokens(question):
+        by_stem.setdefault(stem(t), t)
+    return [by_stem.get(s, s) for s in term_stems]
 
 
 def _full_texts(conn: sqlite3.Connection, version_ids: set[int]) -> dict[int, str]:

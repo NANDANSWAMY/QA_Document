@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy Q&amp;A</title>
+<style>
+  :root {
+    --ink: #1c2430; --muted: #5d6877; --line: #dde2e8; --bg: #f6f7f9; --card: #fff;
+    --accent: #1f5fae; --ok: #1d7a46; --warn: #a1620b; --bad: #b3261e; --mark: #fff2b3;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  header { padding: 18px 28px; border-bottom: 1px solid var(--line); background: var(--card); display: flex; align-items: baseline; gap: 14px; }
+  header h1 { font-size: 18px; margin: 0; }
+  header span { color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 22px; padding: 22px 28px; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; }
+  #drop { display: block; border: 2px dashed var(--line); border-radius: 8px; padding: 22px; text-align: center; color: var(--muted); cursor: pointer; transition: .15s; }
+  #drop.over { border-color: var(--accent); background: #eef4fc; color: var(--accent); }
+  #drop input { display: none; }
+  #notices { margin: 10px 0 0; font-size: 13px; }
+  #notices div { padding: 4px 0; }
+  ul.docs { list-style: none; margin: 14px 0 0; padding: 0; }
+  ul.docs li { padding: 10px 0; border-top: 1px solid var(--line); }
+  .docname { font-weight: 600; word-break: break-word; }
+  .meta { color: var(--muted); font-size: 12.5px; }
+  .chip { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
+  .chip.ready { background: #e4f3ea; color: var(--ok); }
+  .chip.queued, .chip.indexing { background: #fdf1dc; color: var(--warn); }
+  .chip.failed { background: #fbe4e2; color: var(--bad); }
+  .chip.indexing::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 5px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  form.ask { display: flex; gap: 8px; }
+  form.ask input { flex: 1; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+  form.ask input:focus { outline: 2px solid #c9dcf3; border-color: var(--accent); }
+  button { font: inherit; font-weight: 600; padding: 10px 18px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  .examples { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .examples button { background: #eef1f5; color: var(--ink); font-weight: 500; font-size: 12.5px; padding: 4px 10px; }
+  #result { margin-top: 18px; }
+  .answer { border-left: 4px solid var(--ok); background: #f3faf6; padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 16.5px; }
+  .answer.none { border-color: var(--bad); background: #fdf3f2; }
+  .answer small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .differ { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: #fdf1dc; color: #6b4307; font-size: 13.5px; }
+  .passage { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .passage.context, .passage.nearest { border-style: dashed; }
+  .passage .src { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 6px; }
+  .passage .src b { color: var(--ink); }
+  .passage .role { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: var(--accent); }
+  .passage.context .role, .passage.nearest .role { color: var(--muted); }
+  .passage blockquote { margin: 0; font-family: ui-serif, Georgia, serif; font-size: 15px; }
+  mark { background: var(--mark); padding: 0 1px; border-radius: 2px; }
+  .empty { color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+<header><h1>Policy Q&amp;A</h1><span>Answers come only from your documents, with the exact passage they came from.</span></header>
+<main>
+  <section>
+    <h2>Documents</h2>
+    <label id="drop">
+      <input type="file" id="file" multiple accept=".pdf,.md,.markdown,.txt">
+      Drop PDF or Markdown files here, or click to choose
+    </label>
+    <div id="notices"></div>
+    <ul class="docs" id="docs"><li class="empty">No documents yet.</li></ul>
+  </section>
+  <section>
+    <h2>Ask a question</h2>
+    <form class="ask" id="askform">
+      <input id="q" autocomplete="off" placeholder="e.g. How long are backups kept?" maxlength="500" required>
+      <button id="askbtn">Ask</button>
+    </form>
+    <div class="examples" id="examples"></div>
+    <div id="result"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const when = (t) => t ? new Date(t * 1000).toLocaleString() : "";
+
+// ---------------------------------------------------------------- documents, live
+function renderDocs(docs) {
+  if (!docs.length) { $("docs").innerHTML = '<li class="empty">No documents yet.</li>'; return; }
+  $("docs").innerHTML = docs.map(d => {
+    const cur = d.current, pen = d.pending;
+    let lines = "";
+    if (cur) lines += `<div class="meta">${esc(cur.title || "")}${cur.doc_version ? " · v" + esc(cur.doc_version) : ""} · ${cur.passages} passages · indexed ${when(cur.indexed_at)}</div>`;
+    if (pen) {
+      const label = pen.status === "failed" ? "Failed: " + esc(pen.error) : (cur ? "New version " : "") + pen.status + "…";
+      lines += `<div class="meta">${label}${cur && pen.status !== "failed" ? " (current version still answers)" : ""}</div>`;
+    }
+    return `<li><span class="docname">${esc(d.name)}</span><span class="chip ${esc(d.status)}">${esc(d.status)}</span>${lines}</li>`;
+  }).join("");
+}
+
+function listen() {
+  const es = new EventSource("/api/documents/events");
+  es.onmessage = (e) => renderDocs(JSON.parse(e.data).documents);
+  es.onerror = () => { es.close(); setTimeout(listen, 2000); };   // reconnect if the server restarts
+}
+listen();
+
+async function upload(files) {
+  if (!files.length) return;
+  const body = new FormData();
+  for (const f of files) body.append("files", f);
+  $("notices").innerHTML = `<div class="meta">Uploading ${files.length} file(s)…</div>`;
+  try {
+    const res = await fetch("/api/documents", { method: "POST", body });
+    const data = await res.json();
+    const results = data.results || data.detail || [];
+    const words = { queued: "queued for indexing", new_version: "new version queued; it replaces the old one when ready",
+                    duplicate: "already indexed, nothing to do", retry: "queued again" };
+    $("notices").innerHTML = results.map(r => r.error
+      ? `<div style="color:var(--bad)">${esc(r.file)}: ${esc(r.error)}</div>`
+      : `<div>${esc(r.file)}: ${words[r.outcome] || r.outcome}</div>`).join("");
+  } catch (err) {
+    $("notices").innerHTML = `<div style="color:var(--bad)">Upload failed: ${esc(err.message)}</div>`;
+  }
+  $("file").value = "";
+}
+$("file").addEventListener("change", e => upload([...e.target.files]));
+const drop = $("drop");
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => upload([...e.dataTransfer.files]));
+
+// ---------------------------------------------------------------- questions
+function highlight(text, matched) {
+  let html = esc(text);
+  if (!matched || !matched.length) return html;
+  const pattern = new RegExp(`\\b(${matched.map(m => m.replace(/[^a-z0-9]/gi, "")).filter(Boolean).join("|")})[a-z]*`, "gi");
+  return html.replace(pattern, "<mark>$&</mark>");
+}
+
+function renderPassage(p) {
+  const role = { evidence: "Source", context: "Next in this section", nearest: "Closest passage (not enough to answer)" }[p.role];
+  return `<div class="passage ${p.role}">
+    <div class="src"><span class="role">${role}</span>
+      <span><b>${esc(p.document)}</b>${p.doc_version ? " · v" + esc(p.doc_version) : ""}</span>
+      <span>${esc(p.location)}</span>
+      <span>indexed ${when(p.indexed_at)}</span>
+      ${p.support != null ? `<span>covers ${Math.round(p.support * 100)}% of the question</span>` : ""}</div>
+    <blockquote>${highlight(p.text, p.matched)}</blockquote></div>`;
+}
+
+$("askform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const question = $("q").value.trim();
+  if (!question) return;
+  $("askbtn").disabled = true;
+  $("result").innerHTML = '<p class="empty">Searching…</p>';
+  try {
+    const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                                          body: JSON.stringify({ question }) });
+    if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+    const r = await res.json();
+    let html = r.supported
+      ? `<div class="answer">${esc(r.answer)}<small>Answered from the passages below · ${r.elapsed_ms} ms</small></div>`
+      : `<div class="answer none">${esc(r.message)}<small>${esc(r.detail)} · ${r.elapsed_ms} ms</small></div>`;
+    if (r.sources_differ) html += `<div class="differ"><b>Check the sources: they state different limits.</b><br>${r.sources_differ.map(esc).join("<br>")}</div>`;
+    html += r.passages.map(renderPassage).join("");
+    $("result").innerHTML = html;
+  } catch (err) {
+    $("result").innerHTML = `<div class="answer none">Something went wrong: ${esc(err.message)}</div>`;
+  } finally {
+    $("askbtn").disabled = false;
+  }
+});
+
+["How long must a password be?", "How many days a week can I work from home?", "What do I do if my laptop is stolen?",
+ "How quickly must a P1 incident get a first response?", "What is the company's policy on parental leave?"]
+  .forEach(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q;
+                  b.onclick = () => { $("q").value = q; $("askform").requestSubmit(); }; $("examples").append(b); });
+</script>
+</body>
+</html>
