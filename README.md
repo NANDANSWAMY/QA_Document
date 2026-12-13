@@ -111,7 +111,7 @@ A supported answer looks like this (some fields trimmed):
 
 ```bash
 pip install -r requirements-dev.txt
-pytest                      # 46 tests: parsing, indexing, crashes, versions, answers, API
+pytest                      # 47 tests: parsing, indexing, crashes, versions, answers, API
                             # (3 of those need `pip install -r requirements-embeddings.txt`
                             #  and are skipped otherwise)
 python eval/run_eval.py     # 32 questions over 20 documents, plus timing
