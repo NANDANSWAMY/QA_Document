@@ -118,8 +118,7 @@ python eval/run_eval.py     # 32 questions over 20 documents, plus timing
 ```
 
 The evaluation uses the provided samples, two fictional policies of my own
-(`samples/extra/`), and generated filler documents. It currently passes 31 of 32 questions. The
-one gap is listed in the output, with the reason.
+(`samples/extra/`), and generated filler documents. It currently passes 32 of 32 questions.
 
 ## Layout
 

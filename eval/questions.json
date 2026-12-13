@@ -14,7 +14,7 @@
   {"q": "How long are security logs retained?", "doc": "data-retention-policy.pdf", "expect": "12 months"},
   {"q": "What happens to data from a deleted user account?", "doc": "data-retention-policy.pdf", "expect": "90 days"},
   {"q": "Do I need the VPN on public Wi-Fi?", "doc": "remote-work-and-vpn-policy.pdf", "expect": "VPN"},
-  {"q": "How much notice is needed to work overseas?", "doc": "remote-work-and-vpn-policy.pdf", "expect": "10 business days", "known_gap": "the source says 'before travel', not 'notice'; keyword search cannot bridge that"},
+  {"q": "How much notice is needed to work overseas?", "doc": "remote-work-and-vpn-policy.pdf", "expect": "10 business days"},
   {"q": "How often are laptops replaced?", "doc": "device-and-laptop-policy.md", "expect": "4 years"},
   {"q": "Can I use my personal phone for work email?", "doc": "device-and-laptop-policy.md", "expect": "work email only"},
   {"q": "When is a post-incident review held?", "doc": "incident-response-procedure.md", "expect": "5 business days"},

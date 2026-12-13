@@ -64,12 +64,13 @@ So I built for verifiability first and cleverness second.
   and checking why was the interesting part: `app/text.py` already groups
   `{overseas, abroad, international, outside}` and `{report, notify, tell, inform}` as synonyms,
   so BM25 already finds the right passage as the closest candidate — recall was never the
-  bottleneck here. The gap is that `{notice, advance, beforehand}` doesn't include "before", and
+  bottleneck here. The gap was that `{notice, advance, beforehand}` didn't include "before", and
   the source says "...before travel", not "notice". That's a **grounding coverage** shortfall
   (53% against a 60% threshold), not a retrieval one, and embeddings can't fix it without
   letting similarity influence what counts as supported — which would undermine the one
   property (a deterministic, explainable trust decision) this project is built around. The
-  honest fix for that specific gap is a one-line synonym addition, not a bigger retriever.
+  honest fix was a one-line synonym addition (`"before"` added to that group), not a bigger
+  retriever, and `eval/run_eval.py` is now 32/32 with it applied.
 - **OCR for scanned PDFs.** These fail with a clear message instead.
 - **Per-document permissions, multi-tenancy, conversation memory.** Excluded by the brief.
   (Document deletion was the one item here I did add after the first pass: `DELETE

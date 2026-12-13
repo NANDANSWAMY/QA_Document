@@ -43,7 +43,7 @@ SYNONYMS = [
     {"report", "notify", "tell", "inform"},
     {"phone", "mobile", "smartphone"},
     {"regularly", "regular", "schedule", "scheduled", "periodically", "routinely"},
-    {"notice", "advance", "beforehand"},
+    {"notice", "advance", "beforehand", "before"},
     {"owner", "own", "owns", "owned", "responsible"},
     {"replace", "replaced", "refresh", "refreshed", "renew", "upgrade"},
 ]
