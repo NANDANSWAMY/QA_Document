@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import dataclasses
 import json
 import os
 import secrets
@@ -23,7 +24,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import db
-from .answering import get_answerer
+from .answering import Answerer, LlmAnswerer, get_answerer
 from .config import load
 from .documents import UploadError, delete_document, list_documents, submit
 from .qa import ask
@@ -138,6 +139,21 @@ async def document_events(request: Request):
 
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=500)
+    # Bring-your-own-key: set all three to answer this one question with an LLM instead of
+    # the default extractive answerer, without restarting the server with DOCQA_ANSWERER=llm.
+    # The key is used for this request only and never stored server-side.
+    llm_endpoint: str | None = None
+    llm_api_key: str | None = None
+    llm_model: str | None = None
+
+
+def _answerer_for(body: Question, request: Request) -> Answerer:
+    if body.llm_endpoint and body.llm_api_key:
+        s = dataclasses.replace(request.app.state.settings, answerer="llm",
+                                llm_endpoint=body.llm_endpoint, llm_api_key=body.llm_api_key,
+                                llm_model=body.llm_model)
+        return LlmAnswerer(s)
+    return request.app.state.answerer
 
 
 @app.post("/api/ask")
@@ -145,7 +161,7 @@ def ask_question(body: Question, request: Request, conn=Depends(get_conn)):
     if not body.question.strip():
         raise HTTPException(400, "Question is empty")
     s = request.app.state.settings
-    return ask(conn, request.app.state.retriever, request.app.state.answerer, body.question,
+    return ask(conn, request.app.state.retriever, _answerer_for(body, request), body.question,
                s.support_threshold, s.top_k)
 
 

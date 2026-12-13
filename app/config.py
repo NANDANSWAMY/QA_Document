@@ -17,7 +17,7 @@ def _int(name: str, default: int) -> int:
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path
-    retriever: str             # "fts" (SQLite FTS5 / BM25) is the only built-in one
+    retriever: str             # "fts" (SQLite FTS5 / BM25, default) or "hybrid" (+ local embeddings)
     answerer: str              # "extractive" (default, no model) or "llm" (optional)
     support_threshold: float   # share of the question's weighted terms a passage must cover
     top_k: int                 # passages returned with an answer

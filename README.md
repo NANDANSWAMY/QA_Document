@@ -30,7 +30,7 @@ Nothing needs an API key, an account or the internet once the image is built.
 | Answer with exact passages, document and location | `app/qa.py`. PDFs cite page and clause (`Page 1 · §3.1`). Markdown cites line and heading (`Line 8 · table row · Severity levels`). |
 | Says so when unsupported, decided in code | `app/grounding.py`. See below. |
 | Background worker; no duplicates; clean replacement; crash-safe | `app/worker.py`, `app/documents.py` |
-| Swappable retrieval and answering; runs without a model | `app/retrieval.py` (`DOCQA_RETRIEVER`), `app/answering.py` (`DOCQA_ANSWERER=extractive` or `llm`) |
+| Swappable retrieval and answering; runs without a model | `app/retrieval.py` (`DOCQA_RETRIEVER=fts` or `hybrid`), `app/answering.py` (`DOCQA_ANSWERER=extractive` or `llm`) |
 | Under 2 s with 20 documents; the page doesn't freeze while indexing | About 1 ms per answer (`python eval/run_eval.py`). Indexing runs in a separate process. |
 | Simple API | `POST /api/documents`, `GET /api/documents`, `DELETE /api/documents/{name}`, `POST /api/ask`, `GET /api/health` |
 | One command | `docker compose up --build` |
@@ -103,7 +103,7 @@ A supported answer looks like this (some fields trimmed):
 | `DOCQA_SUPPORT_THRESHOLD` | `0.6` | Share of the question a passage must cover |
 | `DOCQA_ANSWERER` | `extractive` | `llm` uses any OpenAI-compatible chat endpoint (Azure OpenAI works) |
 | `DOCQA_LLM_ENDPOINT`, `DOCQA_LLM_API_KEY`, `DOCQA_LLM_MODEL` | — | Only needed for `llm` |
-| `DOCQA_RETRIEVER` | `fts` | SQLite FTS5 with BM25 |
+| `DOCQA_RETRIEVER` | `fts` | SQLite FTS5 with BM25. `hybrid` adds a local embedding model (needs `pip install -r requirements-embeddings.txt`) for recall on passages that paraphrase the question; it never changes what counts as supported, since grounding only ever scores literal, IDF-weighted term overlap. Its model needs the internet once, to download its weights the first time it runs anywhere - if that fails (no network, nothing installed), it logs a warning and falls back to plain BM25 instead of failing to start |
 | `DOCQA_BASIC_AUTH` | off | `user:password` turns on one shared login |
 | `DOCQA_DATA_DIR` | `./data` | Database and stored files |
 
@@ -111,7 +111,9 @@ A supported answer looks like this (some fields trimmed):
 
 ```bash
 pip install -r requirements-dev.txt
-pytest                      # 41 tests: parsing, indexing, crashes, versions, answers, API
+pytest                      # 46 tests: parsing, indexing, crashes, versions, answers, API
+                            # (3 of those need `pip install -r requirements-embeddings.txt`
+                            #  and are skipped otherwise)
 python eval/run_eval.py     # 32 questions over 20 documents, plus timing
 ```
 
@@ -126,7 +128,8 @@ app/
   parsing.py     PDF/Markdown → passages with page/line and heading
   documents.py   uploads: dedupe, versions, jobs
   worker.py      background indexing with leases
-  retrieval.py   Retriever interface + SQLite FTS5
+  retrieval.py   Retriever interface + SQLite FTS5; optional hybrid (+ embeddings.py)
+  embeddings.py  optional local embedding model for DOCQA_RETRIEVER=hybrid
   grounding.py   the support check (no model)
   answering.py   Answerer interface: extractive, optional LLM
   qa.py          retrieve → check → answer

@@ -42,10 +42,34 @@ So I built for verifiability first and cleverness second.
 
 ## What I left out, and why
 
-- **Semantic search.** Keyword matching misses paraphrases. "How much notice to work overseas?"
-  fails because the policy says "before travel". A short synonym list covers common cases. The
-  real fix is an embedding retriever behind the same interface, with the same support check on
-  top.
+- **Semantic search as the default.** Keyword matching misses paraphrases a synonym list
+  doesn't cover. I added an optional `HybridRetriever` (`DOCQA_RETRIEVER=hybrid`,
+  `app/retrieval.py`) that blends BM25 with a local embedding model (sentence-transformers,
+  `all-MiniLM-L6-v2`) purely for recall — it finds passages BM25 would otherwise never return as
+  a candidate at all, but it runs behind the same `Retriever` interface, so `app/grounding.py`
+  still scores every candidate on literal, IDF-weighted term overlap, exactly as before. It's
+  opt-in (needs `pip install -r requirements-embeddings.txt`) so the zero-dependency default
+  path never changes.
+
+  It needs the internet once, the first time its model runs anywhere, to download its weights
+  (cached afterwards). The brief requires the system to work without any internet access I
+  don't already have, so this can't be allowed to take the rest of the app down if it's missing:
+  `HybridRetriever` catches that failure, logs a warning, and falls back to plain BM25 rather
+  than raising out of FastAPI's startup; the worker does the same for the indexing side, so a
+  document still gets indexed and stays fully searchable through BM25 even if embeddings can't
+  run. `tests/test_retrieval.py` checks this without needing sentence-transformers installed at
+  all, since that's the exact condition it protects.
+
+  It does **not** close sample question 8's documented gap ("How much notice to work overseas?"),
+  and checking why was the interesting part: `app/text.py` already groups
+  `{overseas, abroad, international, outside}` and `{report, notify, tell, inform}` as synonyms,
+  so BM25 already finds the right passage as the closest candidate — recall was never the
+  bottleneck here. The gap is that `{notice, advance, beforehand}` doesn't include "before", and
+  the source says "...before travel", not "notice". That's a **grounding coverage** shortfall
+  (53% against a 60% threshold), not a retrieval one, and embeddings can't fix it without
+  letting similarity influence what counts as supported — which would undermine the one
+  property (a deterministic, explainable trust decision) this project is built around. The
+  honest fix for that specific gap is a one-line synonym addition, not a bigger retriever.
 - **OCR for scanned PDFs.** These fail with a clear message instead.
 - **Per-document permissions, multi-tenancy, conversation memory.** Excluded by the brief.
   (Document deletion was the one item here I did add after the first pass: `DELETE
@@ -56,9 +80,10 @@ So I built for verifiability first and cleverness second.
 
 ## With another week
 
-1. An embedding retriever (local model, optional) blended with BM25. Measure it with
-   `eval/run_eval.py` before and after, and tune the threshold against a larger set of
-   questions that should be refused.
+1. Build a larger set of paraphrased questions and run `eval/run_eval.py` with
+   `DOCQA_RETRIEVER=fts` vs. `hybrid` to find where the embedding retriever actually changes
+   the outcome (this project's small sample set didn't have a case where BM25's own synonym
+   list wasn't already enough), then tune the support threshold against that larger set.
 2. Cross-document conflict detection using topic similarity rather than shared keywords, so
    the 2-hour and 1-hour stolen-laptop rules are flagged together.
 3. Show the difference between a document's old and new versions when it's replaced, and note

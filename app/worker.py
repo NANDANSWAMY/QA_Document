@@ -96,6 +96,19 @@ def process(conn: sqlite3.Connection, settings: Settings, job: sqlite3.Row, work
 
         _test_hook("after_parse")
 
+        vectors = None
+        if settings.retriever == "hybrid":
+            try:
+                from . import embeddings
+                vectors = embeddings.embed([f"{p.heading}: {p.text}" for p in parsed.passages])
+            except Exception as exc:
+                # No model available (not installed, or no network and no cached weights): the
+                # document still gets indexed and is fully searchable through BM25, it just
+                # contributes no embedding candidates - same degrade-don't-fail rule as the
+                # retriever side (see HybridRetriever in retrieval.py).
+                log.warning("embeddings unavailable (%s); indexing %s without them",
+                            exc, v["display_name"])
+
         with db.transaction(conn):
             _check_owner(conn, job_id, worker_id)
             t = db.now()
@@ -107,6 +120,9 @@ def process(conn: sqlite3.Connection, settings: Settings, job: sqlite3.Row, work
                     (version_id, i, p.text, p.location, p.heading, p.page, p.line)).lastrowid
                 conn.execute("INSERT INTO passages_fts(rowid, text, heading) VALUES (?, ?, ?)",
                              (pid, p.text, p.heading))
+                if vectors is not None:
+                    conn.execute("INSERT INTO passage_vectors(passage_id, vector) VALUES (?, ?)",
+                                 (pid, embeddings.to_blob(vectors[i])))
 
             current = conn.execute("SELECT current_version_id FROM documents WHERE id=?",
                                    (v["doc_id"],)).fetchone()["current_version_id"]
@@ -155,6 +171,9 @@ def _check_owner(conn: sqlite3.Connection, job_id: int, worker_id: str) -> None:
 def _delete_passages(conn: sqlite3.Connection, version_id: int) -> None:
     conn.execute("DELETE FROM passages_fts WHERE rowid IN (SELECT id FROM passages WHERE version_id=?)",
                  (version_id,))
+    conn.execute(
+        "DELETE FROM passage_vectors WHERE passage_id IN (SELECT id FROM passages WHERE version_id=?)",
+        (version_id,))
     conn.execute("DELETE FROM passages WHERE version_id=?", (version_id,))
 
 

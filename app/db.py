@@ -66,6 +66,12 @@ CREATE INDEX IF NOT EXISTS passages_version ON passages(version_id);
 -- rowid of a row here is the id of its passage
 CREATE VIRTUAL TABLE IF NOT EXISTS passages_fts
     USING fts5(text, heading, tokenize = 'porter unicode61');
+
+-- Only populated when DOCQA_RETRIEVER=hybrid. A 384-dim float32 vector, raw bytes.
+CREATE TABLE IF NOT EXISTS passage_vectors (
+    passage_id INTEGER PRIMARY KEY REFERENCES passages(id),
+    vector     BLOB NOT NULL
+);
 """
 
 

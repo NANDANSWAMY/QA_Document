@@ -6,66 +6,164 @@
 <title>Policy Q&amp;A</title>
 <style>
   :root {
-    --ink: #1c2430; --muted: #5d6877; --line: #dde2e8; --bg: #f6f7f9; --card: #fff;
-    --accent: #1f5fae; --ok: #1d7a46; --warn: #a1620b; --bad: #b3261e; --mark: #fff2b3;
+    --ink: #15181f; --muted: #667085; --muted2: #8b93a3; --line: #e4e7ec; --bg: #f5f6f8; --card: #ffffff;
+    --accent: #2458d1; --accent-dark: #1b449f; --accent-ink: #ffffff; --accent-soft: #eaf0fc;
+    --ok: #0f7a4e; --ok-bg: #e6f6ee; --warn: #9a5b06; --warn-bg: #fdf0da;
+    --bad: #c0231c; --bad-bg: #fbe8e6; --mark: #fff1a8;
+    --shadow-sm: 0 1px 2px rgba(16,24,40,.05), 0 1px 1px rgba(16,24,40,.03);
+    --shadow-md: 0 4px 10px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+    --radius: 12px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e7e9ee; --muted: #9aa2b1; --muted2: #717888; --line: #272b34; --bg: #0d0f13; --card: #161920;
+      --accent: #6c93ea; --accent-dark: #88aaf0; --accent-ink: #0b1220; --accent-soft: #16233f;
+      --ok: #3fcf90; --ok-bg: #0f2a20; --warn: #e3ac4c; --warn-bg: #2a2110;
+      --bad: #ef6a61; --bad-bg: #2c1613; --mark: #4a3c0a;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.5); --shadow-md: 0 6px 16px rgba(0,0,0,.45);
+      color-scheme: dark;
+    }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
-  header { padding: 18px 28px; border-bottom: 1px solid var(--line); background: var(--card); display: flex; align-items: baseline; gap: 14px; }
-  header h1 { font-size: 18px; margin: 0; }
-  header span { color: var(--muted); font-size: 13px; }
-  main { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 22px; padding: 22px 28px; max-width: 1280px; margin: 0 auto; }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
-  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; }
-  #drop { display: block; border: 2px dashed var(--line); border-radius: 8px; padding: 22px; text-align: center; color: var(--muted); cursor: pointer; transition: .15s; }
-  #drop.over { border-color: var(--accent); background: #eef4fc; color: var(--accent); }
+  body {
+    margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; color: var(--ink);
+    background: var(--bg); -webkit-font-smoothing: antialiased;
+  }
+  header {
+    padding: 16px 28px; border-bottom: 1px solid var(--line); background: var(--card);
+    display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5;
+  }
+  .mark {
+    width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(155deg, var(--accent), var(--accent-dark));
+    color: var(--accent-ink); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; flex: none; box-shadow: var(--shadow-sm);
+  }
+  header h1 { font-size: 16.5px; margin: 0; letter-spacing: -.01em; }
+  header .tagline { color: var(--muted); font-size: 12.5px; }
+  header .spacer { flex: 1; }
+  .badge {
+    font-size: 11.5px; font-weight: 600; color: var(--muted); border: 1px solid var(--line);
+    border-radius: 99px; padding: 3px 10px; white-space: nowrap;
+  }
+  main { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 20px; padding: 24px 28px 60px; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 18px 16px 48px; } header { padding: 14px 16px; } }
+  section {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px; box-shadow: var(--shadow-sm);
+  }
+  h2 { font-size: 12.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 14px; font-weight: 700; }
+
+  #drop {
+    display: flex; align-items: center; gap: 10px; border: 1.5px dashed var(--line); border-radius: 10px;
+    padding: 18px; text-align: left; color: var(--muted); cursor: pointer; transition: .15s;
+  }
+  #drop svg { flex: none; opacity: .7; }
+  #drop .label b { color: var(--ink); }
+  #drop .label small { display: block; color: var(--muted2); margin-top: 1px; }
+  #drop:hover, #drop.over { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  #drop.over .label b, #drop:hover .label b { color: var(--accent); }
   #drop input { display: none; }
   #notices { margin: 10px 0 0; font-size: 13px; }
-  #notices div { padding: 4px 0; }
+  #notices div { padding: 4px 0; display: flex; align-items: center; gap: 6px; }
+
   ul.docs { list-style: none; margin: 14px 0 0; padding: 0; }
-  ul.docs li { padding: 10px 0; border-top: 1px solid var(--line); }
+  ul.docs li { padding: 11px 2px; border-top: 1px solid var(--line); position: relative; }
+  ul.docs li:first-child { border-top: none; }
   .docname { font-weight: 600; word-break: break-word; }
-  .meta { color: var(--muted); font-size: 12.5px; }
-  .chip { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
-  .chip.ready { background: #e4f3ea; color: var(--ok); }
-  .chip.queued, .chip.indexing { background: #fdf1dc; color: var(--warn); }
-  .chip.failed { background: #fbe4e2; color: var(--bad); }
-  .chip.indexing::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 5px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .rm { float: right; background: none; color: var(--muted); font-weight: 400; padding: 0 4px; font-size: 13px; line-height: 1.4; }
-  .rm:hover { color: var(--bad); }
+  .meta { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .03em; padding: 2px 8px; border-radius: 99px; margin-left: 7px; vertical-align: 1px;
+  }
+  .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip.ready { background: var(--ok-bg); color: var(--ok); }
+  .chip.queued, .chip.indexing { background: var(--warn-bg); color: var(--warn); }
+  .chip.failed { background: var(--bad-bg); color: var(--bad); }
+  .chip.indexing::before { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .rm {
+    float: right; width: 26px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    background: none; border-radius: 7px; color: var(--muted2);
+  }
+  .rm:hover { color: var(--bad); background: var(--bad-bg); }
+  .rm:disabled { opacity: .4; }
+
   form.ask { display: flex; gap: 8px; }
-  form.ask input { flex: 1; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
-  form.ask input:focus { outline: 2px solid #c9dcf3; border-color: var(--accent); }
-  button { font: inherit; font-weight: 600; padding: 10px 18px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: default; }
+  form.ask input {
+    flex: 1; font: inherit; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--card); color: var(--ink);
+  }
+  form.ask input:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+  button {
+    font: inherit; font-weight: 600; padding: 11px 18px; border: 0; border-radius: 10px;
+    background: var(--accent); color: var(--accent-ink); cursor: pointer; transition: .12s;
+  }
+  button:hover:not(:disabled) { background: var(--accent-dark); }
+  button:disabled { opacity: .55; cursor: default; }
+  button.spin { display: inline-flex; align-items: center; gap: 7px; }
+  button.spin::after {
+    content: ""; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent;
+    border-radius: 50%; animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
   .examples { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .examples button { background: #eef1f5; color: var(--ink); font-weight: 500; font-size: 12.5px; padding: 4px 10px; }
+  .examples button { background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 12.5px; padding: 5px 11px; }
+  .examples button:hover { background: var(--accent); color: var(--accent-ink); }
+
+  .linklike {
+    background: none; color: var(--muted); font-weight: 600; font-size: 12.5px; padding: 6px 0; border-radius: 0;
+  }
+  .linklike:hover { color: var(--accent); background: none; }
+  .linklike svg { vertical-align: -2px; margin-right: 4px; }
+  #aipanel {
+    margin-top: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg);
+  }
+  #aipanel .hint { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+  #aipanel .fields { display: grid; gap: 8px; }
+  #aipanel input {
+    font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--card); color: var(--ink);
+  }
+  #aipanel input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+
   #result { margin-top: 18px; }
-  .answer { border-left: 4px solid var(--ok); background: #f3faf6; padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 16.5px; }
-  .answer.none { border-color: var(--bad); background: #fdf3f2; }
-  .answer small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
-  .differ { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: #fdf1dc; color: #6b4307; font-size: 13.5px; }
-  .passage { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .answer {
+    border-left: 4px solid var(--ok); background: var(--ok-bg); padding: 14px 16px; border-radius: 0 10px 10px 0;
+    font-size: 16.5px;
+  }
+  .answer.none { border-color: var(--bad); background: var(--bad-bg); }
+  .answer .by { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; font-weight: 500; }
+  .differ { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn); font-size: 13.5px; }
+  .passage { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; background: var(--card); }
   .passage.context, .passage.nearest { border-style: dashed; }
-  .passage .src { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 6px; }
+  .passage .src { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 7px; }
   .passage .src b { color: var(--ink); }
   .passage .role { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: var(--accent); }
   .passage.context .role, .passage.nearest .role { color: var(--muted); }
   .passage blockquote { margin: 0; font-family: ui-serif, Georgia, serif; font-size: 15px; }
-  mark { background: var(--mark); padding: 0 1px; border-radius: 2px; }
+  mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2px; }
   .empty { color: var(--muted); font-size: 13.5px; }
 </style>
 </head>
 <body>
-<header><h1>Policy Q&amp;A</h1><span>Answers come only from your documents, with the exact passage they came from.</span></header>
+<header>
+  <div class="mark">Q</div>
+  <div>
+    <h1>Policy Q&amp;A</h1>
+    <div class="tagline">Answers come only from your documents, with the exact passage they came from.</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="badge" id="modebadge">keyword search · no AI required</span>
+</header>
 <main>
   <section>
     <h2>Documents</h2>
     <label id="drop">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 18a4 4 0 0 1-1-7.9A5 5 0 0 1 16 8a4.5 4.5 0 0 1 1 8.9M12 11v7m0-7-2.5 2.5M12 11l2.5 2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="label"><b>Drop PDF or Markdown files here</b><small>or click to choose</small></span>
       <input type="file" id="file" multiple accept=".pdf,.md,.markdown,.txt">
-      Drop PDF or Markdown files here, or click to choose
     </label>
     <div id="notices"></div>
     <ul class="docs" id="docs"><li class="empty">No documents yet.</li></ul>
@@ -77,6 +175,21 @@
       <button id="askbtn">Ask</button>
     </form>
     <div class="examples" id="examples"></div>
+
+    <button type="button" class="linklike" id="aitoggle" aria-expanded="false">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8" stroke-linecap="round"/></svg>Use AI to phrase answers (optional)
+    </button>
+    <div id="aipanel" hidden>
+      <p class="hint">Bring your own key for an OpenAI-compatible chat endpoint (Azure OpenAI works). Used for
+        this question only, sent straight to that endpoint - never stored on the server. The endpoint and model
+        are remembered in this browser for convenience; the key itself is not, so you'll paste it again next visit.</p>
+      <div class="fields">
+        <input id="aiEndpoint" placeholder="Endpoint URL, e.g. https://your-resource.openai.azure.com/openai/deployments/…">
+        <input id="aiModel" placeholder="Model (optional)">
+        <input id="aiKey" type="password" autocomplete="off" placeholder="API key">
+      </div>
+    </div>
+
     <div id="result"></div>
   </section>
 </main>
@@ -96,7 +209,9 @@ function renderDocs(docs) {
       const label = pen.status === "failed" ? "Failed: " + esc(pen.error) : (cur ? "New version " : "") + pen.status + "…";
       lines += `<div class="meta">${label}${cur && pen.status !== "failed" ? " (current version still answers)" : ""}</div>`;
     }
-    return `<li><button type="button" class="rm" data-name="${esc(d.name)}" title="Remove document">&#10005;</button><span class="docname">${esc(d.name)}</span><span class="chip ${esc(d.status)}">${esc(d.status)}</span>${lines}</li>`;
+    return `<li><button type="button" class="rm" data-name="${esc(d.name)}" title="Remove document" aria-label="Remove ${esc(d.name)}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg>
+      </button><span class="docname">${esc(d.name)}</span><span class="chip ${esc(d.status)}">${esc(d.status)}</span>${lines}</li>`;
   }).join("");
 }
 
@@ -149,6 +264,33 @@ const drop = $("drop");
 ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", e => upload([...e.dataTransfer.files]));
 
+// ---------------------------------------------------------------- bring-your-own-key (optional LLM answerer)
+const aiToggle = $("aitoggle"), aiPanel = $("aipanel");
+const aiEndpoint = $("aiEndpoint"), aiModel = $("aiModel"), aiKey = $("aiKey");
+try {
+  aiEndpoint.value = localStorage.getItem("docqa_llm_endpoint") || "";
+  aiModel.value = localStorage.getItem("docqa_llm_model") || "";
+  if (aiEndpoint.value) { aiPanel.hidden = false; aiToggle.setAttribute("aria-expanded", "true"); }
+} catch { /* private browsing or blocked storage: just start blank */ }
+aiToggle.addEventListener("click", () => {
+  const open = aiPanel.hidden;
+  aiPanel.hidden = !open;
+  aiToggle.setAttribute("aria-expanded", String(open));
+});
+function rememberAiSettings() {
+  try {
+    localStorage.setItem("docqa_llm_endpoint", aiEndpoint.value.trim());
+    localStorage.setItem("docqa_llm_model", aiModel.value.trim());
+  } catch { /* ignore: this is just a convenience, not required to function */ }
+}
+aiEndpoint.addEventListener("change", rememberAiSettings);
+aiModel.addEventListener("change", rememberAiSettings);
+function updateModeBadge() {
+  $("modebadge").textContent = (aiEndpoint.value.trim() && aiKey.value)
+    ? "AI phrasing enabled for this question" : "keyword search · no AI required";
+}
+[aiEndpoint, aiKey].forEach(el => el.addEventListener("input", updateModeBadge));
+
 // ---------------------------------------------------------------- questions
 function highlight(text, matched) {
   let html = esc(text);
@@ -172,23 +314,35 @@ $("askform").addEventListener("submit", async (e) => {
   e.preventDefault();
   const question = $("q").value.trim();
   if (!question) return;
-  $("askbtn").disabled = true;
+  const btn = $("askbtn");
+  btn.disabled = true; btn.classList.add("spin"); btn.textContent = "Asking…";
   $("result").innerHTML = '<p class="empty">Searching…</p>';
   try {
+    const payload = { question };
+    if (aiEndpoint.value.trim() && aiKey.value) {
+      payload.llm_endpoint = aiEndpoint.value.trim();
+      payload.llm_api_key = aiKey.value;
+      if (aiModel.value.trim()) payload.llm_model = aiModel.value.trim();
+    }
     const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
-                                          body: JSON.stringify({ question }) });
+                                          body: JSON.stringify(payload) });
     if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
     const r = await res.json();
+    // answerer reflects which backend was asked, not necessarily which one succeeded: the LLM
+    // path falls back to the extractive answer on any failure, silently, by design (api.py /
+    // app/answering.py) - so this only claims what actually happened on every path: the quotes
+    // were checked against the source either way.
+    const by = r.supported ? `<small class="by">${r.answerer === "llm" ? "AI phrasing requested" : "Extracted directly from the source"} · verified against the source · ${r.elapsed_ms} ms</small>` : "";
     let html = r.supported
-      ? `<div class="answer">${esc(r.answer)}<small>Answered from the passages below · ${r.elapsed_ms} ms</small></div>`
-      : `<div class="answer none">${esc(r.message)}<small>${esc(r.detail)} · ${r.elapsed_ms} ms</small></div>`;
+      ? `<div class="answer">${esc(r.answer)}${by}</div>`
+      : `<div class="answer none">${esc(r.message)}<small class="by">${esc(r.detail)} · ${r.elapsed_ms} ms</small></div>`;
     if (r.sources_differ) html += `<div class="differ"><b>Check the sources: they state different limits.</b><br>${r.sources_differ.map(esc).join("<br>")}</div>`;
     html += r.passages.map(renderPassage).join("");
     $("result").innerHTML = html;
   } catch (err) {
     $("result").innerHTML = `<div class="answer none">Something went wrong: ${esc(err.message)}</div>`;
   } finally {
-    $("askbtn").disabled = false;
+    btn.disabled = false; btn.classList.remove("spin"); btn.textContent = "Ask";
   }
 });
 

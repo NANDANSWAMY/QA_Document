@@ -25,6 +25,21 @@ def test_upload_index_ask_over_http(settings, conn):
         assert a["supported"] and a["answer"] == "Backups are retained for 35 days."
         assert a["passages"][0]["location"] == "Page 1 · §2.3"
 
+        # A bring-your-own-key request whose endpoint is unreachable falls back to the same
+        # extractive answer rather than erroring - the quote-verification safety net still
+        # applies to a per-request key exactly as it does to one set with DOCQA_LLM_API_KEY.
+        byok = client.post("/api/ask", json={
+            "question": "How long are backups kept?",
+            "llm_endpoint": "http://127.0.0.1:1/v1/chat/completions", "llm_api_key": "fake-key",
+        }).json()
+        assert byok["supported"] and byok["answer"] == "Backups are retained for 35 days."
+
+        # Only an endpoint with no key must not switch the answerer at all.
+        partial = client.post("/api/ask", json={
+            "question": "How long are backups kept?", "llm_endpoint": "http://127.0.0.1:1",
+        }).json()
+        assert partial["answerer"] == "extractive"
+
         assert client.post("/api/ask", json={"question": ""}).status_code == 422
         assert client.get("/api/health").json()["jobs"] == {"done": 1}
         assert client.get("/").status_code == 200
